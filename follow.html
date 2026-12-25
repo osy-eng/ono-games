@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="오노">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>헨리의 몰래 따라가기</title>
+<meta name="description" content="나무통 쓰고 알렉스 뒤따라가기">
+<meta property="og:title" content="헨리의 몰래 따라가기">
+<meta property="og:description" content="나무통 쓰고 알렉스 뒤따라가기">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23ffe3bd'/%3E%3Ccircle cx='14' cy='22' r='10' fill='%233a4d9c'/%3E%3Ccircle cx='27' cy='22' r='10' fill='%23e65a34'/%3E%3C/svg%3E">
+<meta name="claude:search" content="핸드폰으로 하는 숨바꼭질 잠입 웹 게임. 붉은 곱슬머리 헨리가 되어 남색 머리 알렉스를 몰래 따라간다. 버튼은 숨기와 따라가기 두 개이고, 알렉스가 뒤돌아볼 때 나무통 속에 숨는다. 고양이, 말, 검, 소시지 장면을 지켜보고 관찰 수첩을 채운다. 파란 하늘 알프스 마을의 귀여운 옆으로 걷는 게임.">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+html{-webkit-tap-highlight-color:transparent}*:focus:not(:focus-visible){outline:none}
+:root{color-scheme:dark;--deep:#131a3c;--navy:#1c2a5e;--cream:#fff1d9;--gold:#f6b93b}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--cream);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1,h2{font-family:"Jua",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+#game{position:relative;height:100%;max-width:500px;margin:auto;display:flex;flex-direction:column;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="game">
+<style>
+#hud{background:var(--deep);padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;z-index:2}
+#hp{display:flex;gap:3px}#hp svg{width:26px;height:26px}
+#note{display:flex;gap:6px;justify-content:flex-end}
+#note svg{width:36px;height:36px;border-radius:10px;background:#262e58;opacity:.45;transition:.2s}
+#note svg.on{background:#fff1d9;opacity:1}
+#way{grid-column:1/-1;height:8px;border-radius:4px;background:#262e58;position:relative}
+#way i{position:absolute;top:-3px;width:14px;height:14px;border-radius:50%;margin-left:-7px}
+#wa{background:#8fb0ff}#wh{background:#ff7a55}
+</style>
+<header id="hud"><div id="hp" aria-label="남은 기회"></div><div id="note" aria-label="관찰 수첩"></div><div id="way"><i id="wa"></i><i id="wh"></i></div></header>
+<style>
+#stage{position:relative;flex:1;overflow:hidden;background:#3fa9ef}
+#sv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#sv text{font:600 15px "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;fill:#2a1730;text-anchor:middle}
+#far{position:absolute;right:10px;top:38%;background:#d24a2e;border-radius:12px;padding:8px 12px;font-weight:700}
+#red{position:absolute;inset:0;background:#d9201a;opacity:0;pointer-events:none}#red.on{animation:rd .4s}@keyframes rd{0%{opacity:.5}}
+</style>
+<section id="stage" aria-label="마을">
+<svg id="sv" viewBox="0 0 390 460" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa9ef"/><stop offset="1" stop-color="#d4f1fb"/></linearGradient></defs>
+<rect x="-400" y="0" width="1190" height="340" fill="url(#sky)"/><circle cx="330" cy="62" r="28" fill="#fff3b0"/>
+<g id="mt"></g><g id="town"></g>
+<path d="M-400 316h1190v40h-1190z" fill="#6cc04d"/><path d="M-400 346h1190v160h-1190z" fill="#f0cf96"/><path d="M-400 346h1190v7h-1190z" fill="#54a53d"/><path d="M-400 424h1190v90h-1190z" fill="#6cc04d"/><path d="M-400 420h1190v7h-1190z" fill="#dcb374"/>
+<g id="world"><g id="things"></g><g id="acts"></g><g id="front"></g><g id="bub"></g></g>
+</svg>
+<div id="far" hidden>알렉스가 멀어져!</div><div id="red"></div>
+</section>
+<style>
+#ctl{background:var(--deep);padding:8px 12px max(14px,env(safe-area-inset-bottom,0px));z-index:2}
+#tip{height:30px;border-radius:8px;background:#262e58;font-weight:700;display:grid;place-items:center;margin-bottom:10px}
+#tip.w{background:#d1801c}#tip.x{background:#c4331f}
+#btn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#btn button{height:clamp(76px,13vh,104px);border-radius:20px;font:400 30px "Jua",sans-serif;touch-action:none;color:#fff;background:#4a68c8;box-shadow:0 7px 0 #2b3f86}
+#btn #hide{background:var(--gold);box-shadow:0 7px 0 #a86e12;color:#38220a}
+#btn button.dn{transform:translateY(6px);box-shadow:0 1px 0 #0008}#btn button.lit{outline:5px solid #fff;outline-offset:1px}
+</style>
+<footer id="ctl"><div id="tip" aria-live="polite">준비</div><div id="btn"><button id="hide">숨기</button><button id="go">따라가기</button></div></footer>
+<style>
+.ov{position:absolute;inset:0;z-index:5;background:linear-gradient(#4fb4f2,#c9edfb 42%,#1c2a5e 42.2%);display:flex;flex-direction:column;overflow:auto;text-align:center}
+.ov>svg{width:100%;height:42%;flex:none;display:block}
+.ov>div{padding:18px 22px 24px;background:var(--navy);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.ov h1{font-size:38px}.ov h2{font-size:34px}.ov p{margin:0;word-break:keep-all;text-wrap:balance}.ov b{color:#ffd479}
+.ov ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;text-align:left}
+#memo{display:grid;gap:6px;width:100%;max-width:340px;margin:0;padding:10px 12px;list-style:none;background:#fff1d9;color:#2a1730;border-radius:14px;text-align:left}
+#memo li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center;line-height:1.35;font-size:15px}#memo svg{width:30px;height:30px}#memo .no{opacity:.45}
+.st{background:#c93a24;box-shadow:0 6px 0 #7c1e12;border-radius:18px;padding:12px 40px;font:400 26px "Jua",sans-serif;color:#fff;min-height:56px}.st:active{transform:translateY(5px);box-shadow:0 1px 0 #7c1e12}
+#snd{background:none;text-decoration:underline;min-height:44px;padding:0 16px}
+#end{background:linear-gradient(#4fb4f2,#c9edfb 34%,#1c2a5e 34.2%)}#end>svg{height:34%}#end>div{gap:10px;padding:14px 20px 22px}#memo span{word-break:keep-all}
+</style>
+<section class="ov" id="title"><a class="home" href="./index.html" style="position:absolute;z-index:9;left:12px;top:12px;min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:22px;background:#131a3cdd;color:#fff;font:700 15px sans-serif;text-decoration:none">게임 목록</a><svg id="tart" viewBox="0 0 390 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+<div><h1>헨리의 몰래 따라가기</h1><ol><li><b>따라가기</b> 꾹 누르면 걸어가</li><li><b>숨기</b> 꾹 누르면 나무통에 숨어</li><li><b>조심</b> 알렉스가 뒤돌면 바로 숨어!</li></ol><button class="st" id="start">따라가 보기</button><button id="snd">소리 끄기</button><p style="font-size:13px;line-height:1.4;opacity:.8;margin-top:6px">원작·캐릭터 ⓒ 2026 오노</p></div></section>
+<section class="ov" id="end" hidden><a class="home" href="./index.html" style="position:absolute;z-index:9;left:12px;top:12px;min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:22px;background:#131a3cdd;color:#fff;font:700 15px sans-serif;text-decoration:none">게임 목록</a><svg id="eart" viewBox="0 0 390 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+<div><h2 id="et"></h2><p id="ed"></p><ul id="memo"></ul><button class="st" id="again">다시 따라가기</button></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.random,pick=a=>a[R()*a.length|0];
+let DX=0; /* 얼굴이 향하는 쪽으로 눈코입을 민다 */
+const bl=()=>`<g transform="translate(${DX*.2} 0)">${blush}</g>`;
+const OP=()=>`<g transform="translate(${DX} 0)">`;
+const INK='#2a1730';
+const curls=(a,r,c)=>a.map(([x,y,k])=>`<circle cx="${x}" cy="${y}" r="${k||r}" fill="${c}"/>`).join('');
+/* 외곽선 없는 색면 그림. 얼굴 가운데가 0,0 / 빛은 왼쪽 위 / 좌우 짝은 mir()로 그려 항상 대칭 */
+const SK='#ffdfbf', SD='#e0a57f', BK='#17110f';
+const p=(d,f)=>`<path d="${d}" fill="${f}"/>`, ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const mir=h=>h+`<g transform="scale(-1 1)">${h}</g>`;
+/* 넓적하고 동그란 얼굴 + 까만 큰 눈 + 점 코 + 짧은 입 */
+const shape=(k,y)=>k?`M-45-4C-45 ${22+y}-23 ${49+y} 0 ${49+y}C23 ${49+y} 45 ${22+y} 45-4C45-40 30-52 0-52S-45-40-45-4z`:`M-47-2C-47 ${27+y}-29 ${47+y} 0 ${47+y}C29 ${47+y} 47 ${27+y} 47-2C47-40 30-52 0-52S-47-40-47-2z`;
+const ears=mir('<ellipse cx="-47" cy="12" rx="8" ry="10" fill="'+SD+'"/><ellipse cx="-47.500" cy="11" rx="7" ry="9" fill="'+SK+'"/>');
+const face=k=>p(shape(k,0),SD)+p(shape(k,-4.5),SK);
+const blush=mir('<ellipse cx="-27" cy="25" rx="8.500" ry="5.500" fill="#ff8f78" opacity=".38"/>');
+const both=f=>`<g transform="translate(-20 9) scale(-1 1)">${f(-1)}</g><g transform="translate(20 9)">${f(1)}</g>`;
+/* 눈 (바깥쪽이 +x) */
+const eyeBig=c=>both(q=>`<ellipse cy="1" rx="8.500" ry="10.500" fill="${BK}"/>`+p('M-7.600 4Q0 1 7.600 4C6.500 9 3.500 10.500 0 10.500S-6.500 9-7.600 4z',c)+`<circle cx="0" cy="-3.500" r="3" fill="#fff"/>`+ln('M-10-6Q-3-14 6-11 11-8 12.500-1',BK,4));
+const eyeCool=(c,f)=>both(q=>p('M-8.500-4.500Q0-9 8.500-6C10 6 6 11 0 11S-10 6-8.500-4.500z',BK)+p('M-7.800 4Q0 2 7.800 4C6.500 8.500 3.500 10 0 10S-6.500 8.500-7.800 4z',c)+`<circle cx="0" cy="-.8" r="2.600" fill="#fff"/>`+(f?p('M-12-3C-7-9 4-10 10-7L18-12C17-6 15-2 12 1 11-3 8-5 4-5-3-5-8-4-12-3z',BK):p('M-12-2C-7-9 6-11 12-4 14-1 15 2 15 4 12 1 10-3 5-4-2-5-8-4-12-2z',BK))+ln('M-5-9.600Q1-12.400 7-10.200',BK,1.300));
+
+
+function henry(m='smile'){
+  const R1='#e65a34',R2='#a8381f',R3='#ff9a6c',B='#7d2a16';
+  const eyes=m==='hit'?ln('M-29 3l14 6.500-14 6.500M29 3l-14 6.500 14 6.500',BK,4):m==='happy'?ln('M-30 13Q-20-3-10 13M30 13Q20-3 10 13',BK,4):eyeBig('#86a5bb');
+  const brow={fight:'M-31-12L-12-6',hit:'M-30-8L-13-13',worry:'M-31-6Q-22-12-13-15'}[m]||'M-31-9Q-22-15-12-12';
+  const mouth=m==='hit'?`<ellipse cy="33" rx="5" ry="5.500" fill="${BK}"/>`:m==='worry'?ln('M-8 35Q-4 30 0 34T8 33',BK,2.800):m==='fight'?ln('M-6 34Q0 30 6 34',BK,2.800)
+   :p('M-10 29Q0 33 10 29 9 40 0 40T-10 29z','#b23a3f')+p('M-6 37.500Q0 33 6 37.500 3 40 0 40T-6 37.500z','#ff8f86')+ln('M-12 28.500Q0 34 12 28.500M-10 30Q-8 40 0 40T10 30',BK,2.400);
+  return `<g transform="translate(0 -3) scale(1.06)">${p('M-40 30C-52 36-58 26-52 18-64 18-66 4-56 0-68-8-64-26-52-26-60-42-46-56-36-50-36-64-18-70-10-62-12-74-4-84 6-82 0-76 2-68 8-64 18-74 36-68 36-54 50-56 60-42 52-28 66-24 66-8 56-2 66 6 62 20 52 18 58 28 50 36 40 30z',R2)}</g>`
+  +ears+face(0)+bl()+OP()+curls([[-34,23],[-27,28],[-20,24],[34,23],[27,28],[20,24]],1.900,'#c06a40')+eyes+`<circle cy="21" r="1.900" fill="${BK}"/>`+mouth+"</g>"
+  +`<g transform="translate(0 -7) scale(1.06 1)">${p('M-44 6C-54 0-54-14-44-16-54-30-42-44-32-40-32-54-16-60-8-54 0-64 20-62 24-52 38-54 48-40 42-28 54-22 54-4 44 6 43-2 40-8 36-11 32-4 22-4 18-12 12-4-2-4-6-12-12-4-24-4-28-12-34-10-42-4-44 6z',R1)}${p('M-34-33C-24-43-10-36-12-24-16-32-24-36-34-33zM4-46C18-52 30-41 24-29 22-39 14-45 4-46z',R2)}</g>`
+  +OP()+mir(ln(brow,B,5.500))+'</g>'+(m==='hit'||m==='worry'?p('M52-36q8 13 0 17-8-4 0-17','#c4e8ff'):'');
+}
+function alex(m='calm'){
+  const N1='#3a4d9c',N2='#1f2a5c',N3='#8197e4';
+  const eyes=m==='hit'?mir(ln('M-31 7Q-20 14-10 9M-31 7l-4-2',BK,3.600)):eyeCool('#5f8cf5',1);
+  const brow=m==='fight'||m==='hit'?'M-32-12L-12-5':'M-32-9Q-22-12-12-8';
+  const mouth={calm:'M-6 33H6',fight:'M-6 35Q0 31 6 35',hit:'M-8 34l5-3 5 3 5-3',win:'M-7 32Q1 37 8 30'}[m];
+  return p('M-52 0C-54 22-48 36-36 40H36C48 36 54 22 52 0z',N2)+ears+face(1)+bl()+OP()+eyes+ln('M0 19.500l1.500 2.500',BK,2)+ln(mouth,BK,2.600)+'</g>'
+  +p('M0-72C40-72 57-42 57-6 58 22 63 46 57 68 53 77 45 72 44 61 44 40 50 22 47 2 44-8 39-12 37-19 34-9 29-7 25-9 25-17 23-25 20-31 19-17 14-10 10-9 9-20 7-31 3-41-6-22-22-10-42-7-48 4-50 22-46 40-44 48-44 54-44 61-45 72-53 77-57 68-63 46-58 22-57-6-57-42-40-72 0-72z',N1)
+  +mir(p('M-47 2C-50 22-44 40-44 61-45 67-48 71-51 72-53 50-55 22-47 2z',N2))+OP()+mir(ln(brow,'#141c45',3))+'</g>'
+  +(m==='hit'?ln('M26 27l9-3M27 32l9-1','#e0665c',2.600):'');
+}
+const Y1='#ffd263',Y2='#b97f24',Y3='#fff3c0';
+/* 뒤로 묶은 곱슬머리: 몸보다 뒤 */
+const ignazBack=()=>sm(p('M-24 30C-44 26-62 36-56 50-72 56-72 72-60 78-74 88-70 104-58 106-66 118-58 130-44 136-50 124-42 116-44 106-34 98-42 86-38 78-30 68-38 58-32 50-28 44-22 38-24 30z',Y2)
+ +p('M-28 32C-42 32-54 38-49 50-64 58-64 70-54 78-66 90-62 102-52 106-58 116-54 126-46 132-52 122-46 114-48 106-52 98-46 88-48 78-52 68-42 60-43 50-44 42-36 36-28 32z',Y1));
+function ignaz(){
+  return p('M-50 0C-52 26-46 42-34 46H34C46 42 52 26 50 0z',Y2)+ears+face(1)+bl()+OP()+eyeCool('#4fa9f2',0)+mir(ln('M-32-8Q-22-13-11-7',Y2,3.600))+ln('M0 17l2 5H0',BK,1.900)+ln('M-7 33Q1 36.500 9 31.500',BK,2.600)+'</g>'
+  +p('M0-72C38-72 56-46 55-14 55-2 60 6 56 18 53 26 60 34 54 48 48 40 43 32 45 20 48 8 41 0 42-10 30-12 14-26 8-46 0-26-20-12-40-10-41 0-48 8-45 20-42 32-50 40-54 50-60 36-53 26-56 18-60 6-55-2-55-14-56-46-38-72 0-72z',Y1)
+  +p('M8-46C12-34 4-28 9-15-3-22-3-36 8-46zM9-46C21-36 19-28 29-20 16-22 9-32 9-46z',Y1)+mir(p('M-45 20C-42 32-50 40-54 50-56 42-53 36-52 30-51 26-48 24-45 20z',Y2));
+}
+/* ---------- 몸: 어깨 (±37,72), 옷과 그림자는 같은 윤곽을 쓴다 ---------- */
+const neck=p('M-10 38V60Q0 70 10 60V38z',SK)+p('M-10 38V52Q0 62 10 52V38z',SD);
+const torso=(c,d)=>p('M-10 55C-14 63-34 60-42 74-47 92-44 130-42 180H42C44 130 47 92 42 74 34 60 14 63 10 55Q0 66-10 55z',c)+p('M24 63.500C34 65 40 70 42 74 47 92 44 130 42 180H26C32 140 34 96 24 63.500z',d);
+const vest=(c,d,v)=>p(`M-17 60.500C-22 62-26 62.500-30 64.500-26 90-36 110-36 180H36C36 110 26 90 30 64.500 26 62.500 22 62 17 60.500L0 ${v}z`,c)+p('M22 62C26 62.500 28 63.500 30 64.500 26 90 36 110 36 180H20C24 130 20 90 22 62z',d);
+const btn=(...y)=>curls(y.map(v=>[0,v]),2.600,'#e9bd5b');
+const collar=(c)=>mir(p('M-10 53C-16 56-19 60-18 66L-8 76 0 65z',c));
+const sm=h=>`<g transform="translate(0 11) scale(.76)">${h}</g>`;
+const bust={
+ henry:neck+torso('#fff7ea','#fff7ea')+vest('#d24a2e','#a93620',92)+btn(102,118,134,150)+collar('#fff')+p('M-5 66H5L9 90 0 97-9 90z','#fff')+p('M0 66H5L9 90 0 97z','#eed9c2')+'<circle cy="69" r="4.500" fill="#e9bd5b"/><circle cx="-1.200" cy="67.800" r="1.500" fill="#fff3cf"/>',
+ alex:neck+torso('#fbf9ff','#fbf9ff')+p('M-10 56L0 82 10 56Q0 66-10 56z',SK)+vest('#46527a','#323c60',96)+btn(106,122,138,154)+collar('#fbf9ff'),
+ ignaz:neck+torso('#7d4a9e','#613681')+p('M-31 63C-36 65-39 69-42 74L16 180H34z','#ffd05a')+p('M-31 63L34 180H29L-34 64.500z','#dd9f33')+mir(p('M-24 62C-34 61-44 66-46 76-39 72-31 70-23 71z','#ffd05a')+ln('M-44 77v5M-39 74.500v5M-34 73v5','#dd9f33',2))+collar('#5a3178')+p('M-7 62H7L10 80 0 88-10 80z','#fff')+p('M0 62H7L10 80 0 88z','#e6dff0')};
+for(const k in bust)bust[k]=sm(bust[k]);
+const at=(x,y,s,h)=>`<g transform="translate(${x} ${y}) scale(${s})">${h}</g>`;
+/* 내려뜨린 팔 */
+const REST=40; /* 내린 팔 길이 */
+const rest=(q,c,k,L=REST)=>sm(`<g transform="scale(${-q} 1)">${ln(`M-37 74C-46 ${83+L*.3} -50 ${93+L*.6} -48 ${93+L}`,c,17)}${ln(`M-55 ${95+L}h14`,k,6)}<circle cx="-48" cy="${105+L}" r="10.500" fill="${SK}"/></g>`);
+const medal=(x,y,s,c)=>at(x,y,s,mir(p('M-17-46L-9-46 2-12-5-10z','#d24a2e'))+`<circle r="17" fill="${c[1]}"/><circle r="13.500" fill="${c[0]}"/>`+p('M0-9l2.700 5.700 6.300.7-4.700 4.300 1.300 6.300L0 4.700-5.600 8l1.300-6.300L-9-2.600l6.300-.7z','#fffbe8'));
+const fist=(x,y,s,c)=>at(x,y,s,FIST[c]);
+const mk=c=>p('M-14 12H14L16 26Q0 32-16 26z',c)+`<circle r="20" fill="${SK}"/>`;
+const FIST={h:mk('#d24a2e'),a:mk('#33468f'),hand:mk('#d24a2e'),gold:mk('#ffd05a')};
+
+const limb=(sx,sy,o,bend,w,c,f)=>{const far=Math.max(0,1-Math.hypot(o.x-sx,o.y-sy)/230),cx=(sx+o.x)/2+bend*far*1.6,cy=(sy+o.y)/2+26*far,a=Math.atan2(o.y-cy,o.x-cx)*57.3+90;return ln(`M${sx} ${sy}Q${cx} ${cy} ${o.x} ${o.y}`,c,w)+`<g transform="rotate(${a} ${o.x} ${o.y})">${fist(o.x,o.y,o.s,f)}</g>`};
+
+/* ---------- 온몸 인물 ---------- */
+const torso2=(c,d,x='')=>p('M-23 52C-30 68-29 88-28 106H28C29 88 30 68 23 52Q0 46-23 52z',c)+p('M14 50C20 70 19 88 17 106H28C29 88 30 68 23 52z',d)+x;
+const shirt=p('M-13 48H13L0 74z','#fffaf0');
+const LOOK={
+ henry:{t:torso2('#d24a2e','#a93620',shirt+'<circle cy="60" r="4" fill="#e9bd5b"/>'+btn(82,94)),s:'#fff7ea',k:'#d24a2e',l:'#6b4a42',f:'#3f2a2a',h:henry},
+ alex:{t:torso2('#46527a','#323c60',shirt+btn(82,94)),s:'#fbf9ff',k:'#33468f',l:'#4a4f66',f:'#2b2d40',h:alex}};
+const leg=(c,f)=>ln('M0 0V32',c,17)+p('M-9 32H9Q16 34 15 42H-9z',f);
+const arm=(c,k)=>ln('M0 0V43',c,15)+ln('M-7 46H7',k,6)+`<circle cy="56" r="9.500" fill="${SK}"/><g class="it"></g>`;
+class Actor{
+  constructor(n,box){const o=LOOK[n];this.o=o;this.g=document.createElementNS('http://www.w3.org/2000/svg','g');box.append(this.g);
+    this.g.innerHTML=`<g class="bd"><ellipse cx="0" cy="146" rx="38" ry="7" fill="#0003"/><g class="a2">${arm(o.s,o.k)}</g><g class="l1">${leg(o.l,o.f)}</g><g class="l2">${leg(o.l,o.f)}</g>${p('M-10 38h20v16h-20z',SD)}${o.t}<g class="hd"></g><g class="a1">${arm(o.s,o.k)}</g></g><g class="br"></g>`;
+    for(const c of['bd','a1','a2','l1','l2','hd','br'])this[c]=this.g.querySelector('.'+c);this.ph=0;this.key=''}
+  face(m,dir){const k=m+dir;if(k===this.key)return;this.key=k;DX=dir*9;this.hd.innerHTML=this.o.h(m);DX=0}
+  pose(x,dir,walk,ar,d){ if(walk)this.ph+=d*.011;const s=walk?Math.sin(this.ph)*26:0,b=walk?Math.abs(Math.cos(this.ph))*-4:0;
+    this.g.setAttribute('transform',`translate(${x} ${GY-146*S}) scale(${S})`);
+    const T=(e,x,y,r)=>e.setAttribute('transform',`translate(${x} ${y}) scale(${dir<0?-1:1} 1) rotate(${r})`);
+    this.bd.setAttribute('transform',`translate(0 ${b})`);T(this.l1,-11,104-b,s);T(this.l2,11,104-b,-s);T(this.a2,20*dir,62,ar?-ar:s*.9-6);T(this.a1,-20*dir,62,-s*.9+8)}
+}
+const S=.82, GY=402;
+/* ---------- 마을 물건 ---------- */
+const E2=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`;
+const cat=(c='#f2a24a',d='#c97a28')=>ln('M22-14Q44-18 38-42',c,8)+E2(6,-16,22,17,c)+E2(-14,-3,8,5,'#fff')+E2(4,-3,8,5,'#fff')+p('M-30-46L-28-64-14-54H-4L8-64 10-46z',c)+E2(-10,-38,22,18,c)+p('M-14-56h3v9h-3zM-8-56h3v9h-3z',d)+E2(-18,-38,2.600,4,BK)+E2(-2,-38,2.600,4,BK)+ln('M-14-29Q-12-27-10-30-8-27-6-29',BK,1.800)+E2(-23,-31,3.500,2.200,'#ff9f8c')+E2(4,-31,3.500,2.200,'#ff9f8c');
+const horse=()=>{const c='#a8683c',d='#84492a',m='#4a2a20';return ln('M96-86Q120-76 112-34',m,14)+[[20,d],[82,d],[32,c],[94,c]].map(([x,k])=>ln(`M${x}-50V-12`,k,15)+p(`M${x-8}-12h16v12h-16z`,m)).join('')+E2(58,-72,50,31,c)+p('M22-54C8-70-2-96 4-128L36-134C38-108 52-94 66-90z',c)+p('M2-146L6-164 16-148zM20-148L28-164 32-146z',c)+p('M34-146C10-158-10-146-22-120-32-104-20-92-6-98L30-112C40-120 42-136 34-146z',c)+p('M-24-116C-34-102-20-92-6-98L-4-108z','#e8c9a6')+p('M10-152C30-156 44-140 48-118 52-102 62-94 70-92 52-84 38-98 34-120 30-136 20-142 8-140z',m)+E2(4,-126,4,5.500,BK)+`<circle cx="3" cy="-128" r="1.600" fill="#fff"/>`+E2(-20,-106,1.800,2.400,d)+ln('M-16-99Q-10-97-6-101',BK,1.800)+E2(-4,-114,5,3,'#ff9f8c')};
+const sword=()=>p('M-3 0V-46L0-54 3-46V0z','#dfe8f2')+p('M0 0V-54L3-46V0z','#a9bace')+p('M-10 0H10V4H-10z','#e9bd5b')+p('M-2.500 4H2.500V14H-2.500z','#6b4a42');
+const ssg=()=>ln('M-12 2Q0 9 12 2','#b8482e',9)+ln('M-9 1Q0 6 9 1','#e07a55',2);
+const smith=()=>p('M-10-92H112V-84H-10zM-4-88H4V0H-4zM98-88H106V0H98z','#8a5a3a')+p('M-20-104H122L108-88H-6z','#7a8199')+p('M8-34H94V-24H8z','#a8683c')+p('M14-24H22V0H14zM80-24H88V0H80z','#84492a')+[24,44,64].map(x=>at(x,-50,.72,`<g transform="rotate(180)">${sword()}</g>`)).join('')+p('M18-60H76V-55H18z','#6b4a42');
+const stall=()=>p('M4-88H10V0H4zM112-88H118V0H112z','#8a5a3a')+Array.from({length:6},(_,i)=>p(`M${-4+i*22}-108H${18+i*22}V-84Q${7+i*22}-72 ${-4+i*22}-84z`,i%2?'#fff7ea':'#d24a2e')).join('')
+ +at(82,-46,.5,p('M-24 52C-32 70-30 90-30 110H30C30 90 32 70 24 52z','#5f8f5a')+ears+face(0)+blush+ln('M-28 10Q-20 16-12 10M12 10Q20 16 28 10',BK,3.500)+E2(0,20,2,2,BK)+E2(0,33,4,5,BK)+p('M-50-6C-50-40-30-56 0-56S50-40 50-6C30-24-30-24-50-6z','#8f8f98'))
+ +p('M0-44H122V0H0z','#b8794a')+p('M0-44H122V-37H0z','#d49a66')+[16,38,60].map(x=>at(x,-47,.95,ssg())).join('');
+const man=()=>at(0,-146*S,S,E2(0,146,38,7,'#0003')+`<g transform="translate(-11 104)">${leg('#7a5a44','#3f2a2a')}</g><g transform="translate(11 104)">${leg('#7a5a44','#3f2a2a')}</g>`+p('M-10 38h20v16h-20z',SD)+torso2('#5f8f5a','#47703f')+`<g transform="translate(-22 62) rotate(120)">${arm('#fff7ea','#5f8f5a')}</g><g transform="translate(22 62)">${arm('#fff7ea','#5f8f5a')}</g>`
+ +ears+face(0)+blush+`<g transform="translate(-9 0)">${eyeBig('#7a5230')+E2(0,21,1.900,1.900,BK)+p('M-9 29Q0 33 9 29 8 39 0 39T-9 29z','#b23a3f')}</g>`+p('M-50 6C-56-36-34-62 0-62S56-36 50 6C46-4 42-12 36-18 14-12-20-14-34-24-42-14-46-6-50 6z','#6b4636')+p('M-58-34Q0-58 58-34L52-26Q0-46-52-26z','#c98a3c')+p('M-34-42C-34-72 34-72 34-42Q0-52-34-42z','#e0a54e'));
+const tree=(s=1)=>at(0,0,s,p('M-8 0V-60H8V0z','#8a5a3a')+E2(0,-92,44,40,'#4d9f42')+E2(-24,-74,26,22,'#4d9f42')+E2(24,-74,26,22,'#4d9f42')+E2(-12,-104,22,18,'#7ccb5a'));
+const barrel=()=>p('M-46-34Q0-44 46-34Q58 40 46 120Q0 130-46 120Q-58 40-46-34z','#b8794a')+p('M20-38Q34-37 46-34 58 40 46 120 34 124 20 125 32 40 20-38z','#95582f')+ln('M-16-38Q-20 40-16 124M18-38Q22 40 18 124','#95582f',2.500)+p('M-51-8Q0 0 51-8V4Q0 12-51 4zM-52 82Q0 92 52 82V94Q0 104-52 94z','#7a8199')+E2(0,-36,46,8,'#d49a66')+p('M-32 20H32V42H-32z','#2a1a14')+E2(-13,31,8,8,'#fff')+E2(13,31,8,8,'#fff');
+const house=(x,c,r,h)=>p(`M${x} 330V${330-h}H${x+110}V330z`,c)+p(`M${x-12} ${334-h}L${x+55} ${280-h} ${x+122} ${334-h}z`,r)+[[18],[72]].map(([o])=>p(`M${x+o} ${350-h}h22v24h-22z`,'#fff7ea')+p(`M${x+o+3} ${353-h}h16v18h-16z`,'#7fb4e0')+p(`M${x+o-3} ${373-h}h28v6h-28z`,'#8a5a3a')+curls([[x+o+3,371-h],[x+o+11,370-h],[x+o+19,371-h]],3.500,'#e8573a')).join('')+p(`M${x+43} 330V${300}Q${x+55} ${288} ${x+67} 300V330z`,'#7a4a30');
+
+const cloud=(x,y,s)=>at(x,y,s,'<path d="M0 26a14 14 0 0 1 24-10 18 18 0 0 1 32 4 12 12 0 0 1 4 24H8a10 10 0 0 1-8-18z" fill="#fff"/>');
+$('mt').innerHTML=[0,1,2,3].map(i=>`<g transform="translate(${i*420-200} 0)">${cloud(40,50+i%2*26,1)}${cloud(260,96-i%2*22,.8)}${p('M-60 330Q20 180 92 160T180 250Q240 200 286 186T470 330z','#8fa9d8')}${p('M92 160Q74 162 50 194 62 206 74 196 84 188 94 200 106 208 118 198 128 192 136 198 112 164 92 160zM286 186Q270 188 250 206 262 218 274 208 286 200 296 210 306 214 316 208 302 190 286 186z','#fff')}</g>`).join('');
+$('town').innerHTML=p('M-300 330Q-60 268 180 292T760 284 1300 294 1900 280 2600 292 3000 330z','#8fd46c')+Array.from({length:17},(_,i)=>i%4===3?`<g transform="translate(${i*165-60} 332)">${tree(.9)}</g>`:house(i*165-110,['#ffe9c4','#f7c9b0','#d9e6f5','#fff3dc'][i%4],['#c4553a','#7a5a8a','#a8683c'][i%3],[66,84,74][i%3])).join('');
+
+/* ---------- 알렉스의 하루 ---------- */
+const EV=[
+ {x:800,n:'고양이 쓰다듬기',a:'부드럽네.',h:'나한텐 저렇게 안 웃으면서…',o:62,d:()=>cat(),i:'cat',m:'win'},
+ {x:1360,n:'사람 만나기',a:'어. 오랜만.',v:'어이, 알렉스!',h:'누구야, 저 사람?',o:104,d:man,i:'man',m:'calm'},
+ {x:1920,n:'말 쓰다듬기',a:'잘 있었냐.',h:'말이 부럽다…',o:84,d:horse,i:'horse',m:'win'},
+ {x:2480,n:'검 확인하기',a:'날이 잘 섰네.',h:'멋있다…',o:52,d:smith,i:'sword',m:'fight'},
+ {x:3040,n:'소시지 훔치기(?)',a:'…',h:'어? 계산은?!',o:48,d:stall,i:'ssg',m:'calm',peek:1}];
+const END=3680;
+const ICON={cat:at(26,44,.62,cat()),man:at(20,24,.3,ears+face(0)+eyeBig('#7a5230')+p('M-50 6C-56-36-34-62 0-62S56-36 50 6C46-4 42-12 36-18 14-12-20-14-34-24-42-14-46-6-50 6z','#6b4636')),horse:at(17,64,.4,horse()),sword:`<g transform="translate(12 30) rotate(45) scale(.62)">${sword()}</g>`,ssg:at(20,18,1.15,ssg())};
+$('things').innerHTML=EV.map(e=>`<g transform="translate(${e.x+e.o} ${GY-(e.i==='smith'?0:6)})">${e.d()}</g>`).join('')
+ +`<g transform="translate(${END+96} ${GY-4})">${tree(1.5)}</g>`+Array.from({length:26},(_,i)=>curls([[i*160+20,362+i%3*3],[i*160+27,360]],3,['#fff','#ffd45a','#f58aa0'][i%3])).join('');
+$('front').innerHTML=Array.from({length:30},(_,i)=>curls([[i*140,444],[i*140+8,440],[i*140+16,445]],4,['#ffd45a','#fff','#f58aa0'][i%3])).join('');
+$('note').innerHTML=EV.map(e=>`<svg viewBox="0 0 40 40" id="n-${e.i}" role="img" aria-label="${e.n}">${ICON[e.i]}</svg>`).join('');
+const heart=on=>`<svg viewBox="0 0 26 26">${p('M13 23C4 16 2 12 2 8.500 2 5 5 3 7.500 3 10 3 12 4.500 13 6.500 14 4.500 16 3 18.500 3 21 3 24 5 24 8.500 24 12 22 16 13 23z',on?'#ff6a4d':'#39406a')}</svg>`;
+const A=new Actor('alex',$('acts')),H=new Actor('henry',$('acts'));
+H.br.innerHTML=barrel()+`<g class="pu">${E2(-11,31,4,5,BK)+E2(15,31,4,5,BK)}</g>`;
+
+/* ---------- 소리 ---------- */
+let ac,mute=false;try{mute=localStorage.getItem('ah-mute')==='1'}catch{}
+function snd(k){if(mute)return;try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume();const n=ac.currentTime,t=(f,g,d,y,v,w=0)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=y;o.frequency.setValueAtTime(f,n+w);o.frequency.exponentialRampToValueAtTime(g,n+w+d);a.gain.setValueAtTime(v,n+w);a.gain.exponentialRampToValueAtTime(.001,n+w+d);o.connect(a).connect(ac.destination);o.start(n+w);o.stop(n+w+d)};
+ if(k==='sus'){t(440,660,.12,'triangle',.3);t(660,880,.14,'triangle',.3,.13)}if(k==='seen'){t(300,80,.4,'sawtooth',.3)}if(k==='hide')t(200,110,.12,'triangle',.5);if(k==='note'){t(784,784,.12,'triangle',.25);t(1047,1047,.2,'triangle',.25,.1)}
+ if(k==='win')[523,659,784,1047].forEach((f,i)=>t(f,f,.28,'triangle',.3,i*.14));if(k==='lose')[392,330,262].forEach((f,i)=>t(f,f*.97,.35,'triangle',.3,i*.2))}catch{}}
+const sl=()=>$('snd').textContent=mute?'소리 켜기':'소리 끄기';sl();$('snd').onclick=()=>{mute=!mute;sl();try{localStorage.setItem('ah-mute',mute?'1':'0')}catch{}};
+
+/* ---------- 규칙 ---------- */
+const VA=.066,VH=.112,MIN=104,FAR=318; // 걷는 속도(1밀리초당), 최소 거리, 보이는 거리
+let on=false,ax,hx,mode,mt,ev,look,hp,notes,obs,safe,far,hidT,cam=0,G=0,sd,ld,paid,bubA,bubH,fake;
+const inp={hide:false,go:false};
+const sayA=(s,ms=1500)=>bubA={s,ms},sayH=(s,ms=1700)=>bubH={s,ms};
+const set=m=>{mode=m;mt=0};
+function begin(s={}){ax=s.ax??330;hx=s.hx??90;ev=s.ev??0;hp=s.hp??3;notes=new Set(s.notes??[]);paid=!!s.paid;look=2600;obs=0;safe=0;far=0;hidT=0;G=0;bubA=bubH=null;EV.forEach((e,i)=>e.pk=i<ev);inp.hide=inp.go=false;set('walk');on=true;$('title').hidden=$('end').hidden=true;hud();sayH('들키면 안 돼…')}
+function hud(){$('hp').innerHTML=[0,1,2].map(i=>heart(i<hp)).join('');for(const e of EV)$('n-'+e.i).classList.toggle('on',notes.has(e.i))}
+function suspect(){sd=820-ev*45;ld=1000+R()*800;fake=R()<.18&&!(EV[ev]?.peek&&ax>=EV[ev].x);set('sus');sayA('…?',sd);snd('sus')}
+const hidden=()=>hidT>130;
+function step(d){
+  G+=d;mt+=d;safe-=d;for(const b of[bubA,bubH])if(b)b.ms-=d;if(bubA?.ms<0)bubA=null;if(bubH?.ms<0)bubH=null;
+  if(inp.hide){if(!hidT)snd('hide');hidT+=d}else hidT=0;
+  const mv=inp.go&&!inp.hide;if(mv)hx=Math.min(hx+VH*d,ax-MIN);
+  const D=ax-hx,e=EV[ev];
+  if(mode==='walk'){ax+=VA*d;look-=d*(D<130&&mv?2.4:1);
+    if(e&&ax>=e.x){ax=e.x;if(e.peek&&!e.pk){e.pk=1;suspect()}else{set('act');obs=0;if(e.v)said(e)}}
+    else if(ax>=END){ax=END;set('wait')}
+    else if(look<0&&(!e||e.x-ax>50))suspect()}
+  else if(mode==='sus'&&mt>sd){if(fake){sayA('기분 탓인가.');back()}else set('look')}
+  else if(mode==='look'){if(mt>130&&!hidden()&&safe<0&&D<FAR+30)seen();else if(mt>ld){if(hidden()&&R()<.5)sayA(pick(['웬 통이지.','…아무도 없네.','흠.']));back()}}
+  else if(mode==='act'){if(e.v&&mt>1100&&mt-d<=1100)sayA(e.a);if(!e.v&&mt>700&&mt-d<=700)sayA(e.a);if(mt>1900&&mt-d<=1900&&D<FAR)sayH(e.h,2100);
+    if(D<FAR)obs+=d;if(obs>1500&&!notes.has(e.i)){notes.add(e.i);hud();snd('note')}
+    if(mt>4300){ev++;look=900+R()*2200;set('walk')}}
+  else if(mode==='wait'&&D<=MIN+14){finish('win');return}
+  if(!paid&&notes.has('ssg')&&ev>4&&hx>EV[4].x+10){paid=true;sayH('소시지 값은 내가 낼게요…',2200)}
+  far=D>FAR&&mode!=='wait'?far+d:0;if(far>6000)finish('lost')
+}
+function said(e){bubV={s:e.v,ms:1100,x:e.x+e.o}}
+let bubV=null;
+function back(){look=2300+R()*2700-ev*150;set('walk')}
+function seen(){hp--;hud();snd('seen');try{navigator.vibrate?.(90)}catch{}const r=$('red');r.classList.remove('on');void r.offsetWidth;r.classList.add('on');safe=2600;if(hp<=0){finish('caught');return}sayA(pick(['뭐야, 방금.','누구야?','…잘못 봤나.']),1700);sayH('히익!',1100);hx=Math.max(20,hx-26);back()}
+function finish(k){on=false;const g=$('eart');$('end').hidden=false;
+  const s=(q,c,k2)=>rest(q,c,k2);
+  if(k==='win'){g.innerHTML=SC+at(110,112,1.35,bust.alex+s(-1,'#fbf9ff','#33468f')+alex('win'))+at(280,112,1.35,bust.henry+s(1,'#fff7ea','#d24a2e')+s(-1,'#fff7ea','#d24a2e')+henry('worry')+mir(E2(-27,25,11,7,'#ff5a40')))+limb(148,203,{x:190,y:218,s:.6},6,17.5,'#fbf9ff','a')+at(192,206,1.5,ssg());
+    $('et').textContent='알렉스가 멈췄어';$('ed').innerHTML='<b>알렉스</b> “나와. 통에 발 달린 거 고양이 때부터 봤어.”<br><b>헨리</b> “…처음부터잖아!”<br><b>알렉스</b> “소시지 먹을래?”';snd('win')}
+  else if(k==='caught'){g.innerHTML=SC+at(110,112,1.35,bust.alex+s(-1,'#fbf9ff','#33468f')+s(1,'#fbf9ff','#33468f')+alex('fight'))+at(280,112,1.35,bust.henry+s(1,'#fff7ea','#d24a2e')+s(-1,'#fff7ea','#d24a2e')+henry('worry'));
+    $('et').textContent='들켰어!';$('ed').innerHTML='<b>알렉스</b> “왜 따라와?”<br><b>헨리</b> “우, 우연이야! 나도 이쪽 가는 길이야!”';snd('lose')}
+  else{g.innerHTML=SC+at(195,112,1.35,bust.henry+s(1,'#fff7ea','#d24a2e')+s(-1,'#fff7ea','#d24a2e')+henry('worry'));$('et').textContent='놓쳤어…';$('ed').innerHTML='<b>헨리</b> “어디 갔지? 분명 여기 있었는데…”';snd('lose')}
+  $('memo').innerHTML=EV.map(e=>{const y=notes.has(e.i);return`<li class="${y?'':'no'}"><svg viewBox="0 0 40 40">${ICON[e.i]}</svg><span>${y?`${e.n}. “${e.h}”`:'못 봤어'}</span></li>`}).join('')}
+
+/* ---------- 그리기 ---------- */
+const bubble=(x,y,s,c='#fff')=>{const w=[...s].reduce((a,ch)=>a+(/[\s.,?!…]/.test(ch)?7:15),0)+26,X=Math.max(cam+w/2+6,Math.min(cam+384-w/2,x));return`<g><path d="M${x-7} ${y+13}h14l-7 11z" fill="${c}"/><rect x="${X-w/2}" y="${y-17}" width="${w}" height="32" rx="15" fill="${c}"/><text x="${X}" y="${y+5}">${s}</text></g>`};
+let item='';
+function draw(d){
+  const D=ax-hx,mv=inp.go&&!inp.hide&&D>MIN+.5,tc=Math.max(0,hx-56);cam+=(tc-cam)*(1-Math.exp(-d/120));
+  $('world').setAttribute('transform',`translate(${-cam} 0)`);$('town').setAttribute('transform',`translate(${-cam*.6} 0)`);$('mt').setAttribute('transform',`translate(${-cam*.15} 0)`);
+  const e=EV[ev],act=mode==='act',back_=mode==='look';
+  A.face(back_?'fight':act?e.m:mode==='wait'?'win':'calm',back_?-1:mode==='sus'?0:1);
+  const pet=act?(e.i==='cat'?46+Math.sin(G/170)*9:e.i==='horse'?112+Math.sin(G/190)*9:e.i==='sword'?95+Math.sin(G/400)*6:e.i==='ssg'?(mt<1500?70:mt<2300?100:40):60+Math.sin(G/200)*14):0;
+  A.pose(ax,back_?-1:1,mode==='walk',pet,d);
+  const it=act&&e.i==='sword'?`<g transform="translate(0 56) rotate(-82)">${sword()}</g>`:(act&&e.i==='ssg'&&mt>1100)||(ev>4)?`<g transform="translate(0 61)">${ssg()}</g>`:'';
+  if(it!==item){item=it;A.a2.querySelector('.it').innerHTML=it}
+  const hd=hidT>0;H.face(safe>1500?'hit':mode==='sus'||back_?'worry':act&&D<FAR&&['cat','man','horse'].includes(e.i)?'worry':'smile',1);
+  H.pose(hx,1,mv,0,d);H.br.style.display=hd?'':'none';for(const c of['hd','a1','a2'])H[c].style.display=hd?'none':'';
+  if(hd){H.br.setAttribute('transform',`translate(0 ${Math.max(0,1-hidT/130)*-60})`);H.br.querySelector('.pu').setAttribute('transform',`translate(${back_?-3:Math.sin(G/500)*3} 0)`)}
+  if(bubV&&(bubV.ms-=d)<0)bubV=null;
+  const zx=EV[4].x+EV[4].o+82,zz=zx-cam<440&&zx-cam>-40?bubble(zx,262+Math.sin(G/420)*4,['쿨','쿨쿨','쿨쿨…'][Math.floor(G/600)%3]):'';
+  $('bub').innerHTML=zz+(bubV?bubble(bubV.x,190,bubV.s):'')+(bubH?bubble(hx,bubA||bubV?152:190,bubH.s,'#ffe9dc'):'')+(bubA?bubble(ax,190,bubA.s,mode==='sus'?'#ffd45a':'#fff'):'')+(back_&&!bubA?bubble(ax,190,'!!','#ffd45a'):'');
+  const T=(s,c)=>{const t=$('tip');if(t.textContent!==s)t.textContent=s;t.className=c||''};
+  if(back_)T('보고 있어! 움직이지 마!','x');else if(mode==='sus')T('돌아본다! 숨어!','w');else if(mode==='wait')T('알렉스가 멈췄어. 다가가 봐');else if(D<130&&mv)T('너무 가까워! 들킬 것 같아','w');else if(D>FAR)T('놓치겠어! 빨리 따라가!','w');else if(act)T(e.n+' 중…');else T('몰래 따라가는 중');
+  $('hide').classList.toggle('lit',mode==='sus'||back_);$('far').hidden=!(D>FAR&&mode!=='wait');
+  $('wa').style.left=Math.min(100,ax/END*100)+'%';$('wh').style.left=Math.min(100,hx/END*100)+'%';
+}
+const SC=cloud(-10,40,1)+cloud(320,30,1)+p('M-300 206Q-120 172 20 198 200 220 330 194 520 176 690 210V360H-300z','#8fd46c')+p('M-300 232Q0 206 200 228T690 226V360H-300z','#6cc04d');
+$('tart').innerHTML=SC+`<g transform="translate(108 ${268-146*.95}) scale(.95)">${barrel()}<g transform="translate(-11 104)"></g>${E2(-9,31,4,5,BK)+E2(17,31,4,5,BK)}${p('M-24 122h18v16h-18zM6 122h18v16h-18z','#3f2a2a')}</g>`+at(284,112,1.35,bust.alex+rest(1,'#fbf9ff','#33468f')+rest(-1,'#fbf9ff','#33468f')+(DX=9,alex('calm')))+'';DX=0;
+
+let last=0;
+function loop(n){const d=Math.min(40,n-last||16);last=n;if(on){step(d);if(on)draw(d)}requestAnimationFrame(loop)}
+for(const k of['hide','go']){const b=$(k),f=v=>{inp[k]=v;b.classList.toggle('dn',v)};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}f(true)});for(const x of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(x,()=>f(false));b.addEventListener('contextmenu',e=>e.preventDefault())}
+const key={ArrowRight:'go',ArrowDown:'hide',' ':'hide'};
+addEventListener('keydown',e=>{const k=key[e.key];if(k&&on){e.preventDefault();inp[k]=true}});addEventListener('keyup',e=>{const k=key[e.key];if(k)inp[k]=false});addEventListener('blur',()=>inp.hide=inp.go=false);
+$('start').onclick=$('again').onclick=()=>begin();
+const hot=window.claude?.hot,boot=s=>{if(s?.hp>0&&s.ax)begin(s)};
+hot?.snapshot?.(()=>on?{ax,hx,ev,hp,paid,notes:[...notes]}:{});hot?.ready?hot.ready(boot):boot(hot?.data);
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
